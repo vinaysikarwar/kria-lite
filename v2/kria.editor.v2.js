@@ -1,5 +1,5 @@
 /* kria.editor.v2.js
-  Kria Lite WYSIWYG Editor v0.2.0 — Enhanced Edition
+  Kria Lite WYSIWYG Editor v0.2.1 — Enhanced Edition
   - WYSIWYG.v2.init(selectorOrNodeList, options)
   - KriaLite.v2 alias mirrors WYSIWYG.v2
   - Developed By Vinay Sikarwar
@@ -171,7 +171,15 @@
     fullscreen: '<svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 9V3h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 15v6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 15v6h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 9V3h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     fontColor: '<svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" fill="none"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>',
     bgColor: '<svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" fill="none"/><rect x="7" y="7" width="10" height="10" fill="currentColor"/></svg>',
-    fontSize: '<svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><text x="2" y="16" font-size="12" fill="currentColor">A</text></svg>'
+    fontSize: '<svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><text x="2" y="16" font-size="12" fill="currentColor">A</text></svg>',
+    // Heading icons
+    h1: '<svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><text x="2" y="17" font-size="14" font-weight="bold" fill="currentColor">H1</text></svg>',
+    h2: '<svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><text x="2" y="17" font-size="14" font-weight="bold" fill="currentColor">H2</text></svg>',
+    h3: '<svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><text x="2" y="17" font-size="14" font-weight="bold" fill="currentColor">H3</text></svg>',
+    h4: '<svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><text x="2" y="17" font-size="12" font-weight="bold" fill="currentColor">H4</text></svg>',
+    h5: '<svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><text x="2" y="17" font-size="11" font-weight="bold" fill="currentColor">H5</text></svg>',
+    h6: '<svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><text x="2" y="17" font-size="10" font-weight="bold" fill="currentColor">H6</text></svg>',
+    p: '<svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><text x="5" y="17" font-size="14" fill="currentColor">P</text></svg>'
   };
 
   /* ---- Enhanced CSS with v2 features ---- */
@@ -228,7 +236,9 @@
 .wysiwyg-table-advanced{border-collapse:collapse;width:100%;margin:8px 0}
 .wysiwyg-table-advanced th,.wysiwyg-table-advanced td{border:1px solid #e2e8f0;padding:8px 12px;text-align:left}
 .wysiwyg-table-advanced th{background:#f8fafc;font-weight:600}
-.wysiwyg-table-advanced tr:nth-child(even){background:#fafbfc}
+.wysiwyg-table-advanced.striped tbody tr:nth-child(even){background:#fafbfc}
+.wysiwyg-search-highlight{background:#ffeb3b;color:#000;padding:1px 2px;border-radius:2px}
+.wysiwyg-search-highlight.current{background:#ff9800;color:#fff;box-shadow:0 0 3px rgba(255,152,0,0.5)}
 .wysiwyg-table-controls{position:absolute;background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:8px;box-shadow:0 4px 12px rgba(0,0,0,0.1);z-index:1000}
 .wysiwyg-table-controls button{padding:4px 8px;margin:2px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer}
 
@@ -309,11 +319,27 @@
 
   // Enhanced sanitizer with v2 features support
   function sanitizeHtml(html) {
+    if (!html || typeof html !== 'string') return '';
+    
     const div = document.createElement('div'); 
     div.innerHTML = html;
     
-    // Remove unsafe tags
-    div.querySelectorAll('script,style,iframe[src*="javascript:"],object,embed,link[rel!="noopener"],meta').forEach(n => n.remove());
+    // Remove unsafe tags (using valid CSS selectors)
+    // Note: CSS doesn't support != attribute selector, so we handle link separately
+    try {
+      div.querySelectorAll('script,style,object,embed,meta').forEach(n => n.remove());
+      
+      // Remove iframes with javascript: src
+      div.querySelectorAll('iframe[src*="javascript:"]').forEach(n => n.remove());
+      
+      // Remove link tags that don't have rel="noopener" (for security)
+      div.querySelectorAll('link').forEach(link => {
+        const rel = link.getAttribute('rel');
+        if (rel !== 'noopener') link.remove();
+      });
+    } catch (e) {
+      console.warn('Sanitizer selector error:', e);
+    }
     
     // Allow certain video iframes (YouTube, Vimeo, etc.)
     div.querySelectorAll('iframe').forEach(iframe => {
@@ -337,10 +363,12 @@
       });
       
       // Preserve v2 specific classes
-      if (el.className) {
-        const preservedClasses = ['wysiwyg-highlight', 'wysiwyg-checklist', 'wysiwyg-collapsible', 'wysiwyg-collapsible-header', 'wysiwyg-collapsible-content', 'wysiwyg-table-advanced'];
-        const classes = el.className.split(' ').filter(cls => preservedClasses.includes(cls));
-        el.className = classes.join(' ');
+      if (el.className && typeof el.className === 'string') {
+        const preservedClasses = ['wysiwyg-highlight', 'wysiwyg-checklist', 'wysiwyg-collapsible', 'wysiwyg-collapsible-header', 'wysiwyg-collapsible-content', 'wysiwyg-table-advanced', 'wysiwyg-video-wrapper', 'wysiwyg-search-highlight', 'checked', 'open', 'striped'];
+        const classes = el.className.split(' ').filter(cls => preservedClasses.includes(cls) || cls.startsWith('wysiwyg-'));
+        if (classes.length > 0) {
+          el.className = classes.join(' ');
+        }
       }
     });
     
@@ -354,9 +382,15 @@
 
   function execCommand(cmd, value=null) { 
     try { 
-      document.execCommand(cmd, false, value); 
+      // Ensure document is focused for command to work
+      const result = document.execCommand(cmd, false, value);
+      if (!result) {
+        console.warn('execCommand returned false for:', cmd);
+      }
+      return result;
     } catch(e) { 
-      console.warn('execCommand failed', cmd, e); 
+      console.warn('execCommand failed', cmd, e);
+      return false;
     } 
   }
 
@@ -700,10 +734,34 @@
     if (className) wrapper.className = className;
     
     try {
-      range.surroundContents(wrapper);
+      // Check if we can use surroundContents (fails with partial element selection)
+      const fragment = range.cloneContents();
+      const hasPartialElements = fragment.querySelectorAll('*').length > 0 && 
+        (range.startContainer !== range.endContainer || 
+         range.startContainer.nodeType !== Node.TEXT_NODE);
+      
+      if (hasPartialElements) {
+        // Use insertHTML for complex selections
+        const selectedText = selection.toString();
+        const html = `<${tagName}${className ? ` class="${className}"` : ''}>${selectedText}</${tagName}>`;
+        execCommand('insertHTML', html);
+      } else {
+        range.surroundContents(wrapper);
+      }
+      
       if (instance && instance._saveSnapshot) instance._saveSnapshot();
     } catch (e) {
-      console.warn('Could not wrap selection:', e);
+      // Fallback: use insertHTML
+      try {
+        const selectedText = selection.toString();
+        if (selectedText) {
+          const html = `<${tagName}${className ? ` class="${className}"` : ''}>${selectedText}</${tagName}>`;
+          execCommand('insertHTML', html);
+          if (instance && instance._saveSnapshot) instance._saveSnapshot();
+        }
+      } catch (e2) {
+        console.warn('Could not wrap selection:', e2);
+      }
     }
   }
 
@@ -714,9 +772,21 @@
     
     const range = selection.getRangeAt(0);
     const container = range.commonAncestorContainer;
-    const element = container.nodeType === Node.TEXT_NODE ? container.parentElement : container;
+    let element = container.nodeType === Node.TEXT_NODE ? container.parentElement : container;
     
-    element.style.lineHeight = height;
+    // Find the nearest block element
+    const blockTags = ['P', 'DIV', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'LI', 'BLOCKQUOTE', 'PRE'];
+    while (element && !blockTags.includes(element.tagName) && element !== instance.editorEl) {
+      element = element.parentElement;
+    }
+    
+    if (element && element !== instance.editorEl) {
+      element.style.lineHeight = height;
+    } else if (instance.editorEl) {
+      // Apply to the whole editor if no block element found
+      instance.editorEl.style.lineHeight = height;
+    }
+    
     if (instance && instance._saveSnapshot) instance._saveSnapshot();
   }
 
@@ -733,18 +803,27 @@
     execCommand('insertHTML', html);
     if (instance && instance._saveSnapshot) instance._saveSnapshot();
     
-    // Add click handlers for checkboxes
-    setTimeout(() => {
-      const checklists = instance.editorEl.querySelectorAll('.wysiwyg-checklist li');
-      checklists.forEach(item => {
-        item.addEventListener('click', (e) => {
-          if (e.target === item) {
-            item.classList.toggle('checked');
-            if (instance && instance._saveSnapshot) instance._saveSnapshot();
-          }
-        });
-      });
-    }, 100);
+    // Setup delegated click handler if not already done
+    setupChecklistHandler(instance);
+  }
+
+  // Setup delegated click handler for checklists (called once per instance)
+  function setupChecklistHandler(instance) {
+    if (instance._checklistHandlerAttached) return;
+    instance._checklistHandlerAttached = true;
+    
+    instance.editorEl.addEventListener('click', (e) => {
+      const target = e.target;
+      if (target.tagName === 'LI' && target.closest('.wysiwyg-checklist')) {
+        // Check if click is near the checkbox area (left side)
+        const rect = target.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        if (clickX < 30) {
+          target.classList.toggle('checked');
+          if (instance && instance._saveSnapshot) instance._saveSnapshot();
+        }
+      }
+    });
   }
 
   // Insert collapsible section
@@ -762,16 +841,24 @@
     execCommand('insertHTML', html);
     if (instance && instance._saveSnapshot) instance._saveSnapshot();
     
-    // Add click handler for toggle
-    setTimeout(() => {
-      const collapsible = instance.editorEl.querySelector(`[data-id="${id}"]`);
-      if (collapsible) {
-        const header = collapsible.querySelector('.wysiwyg-collapsible-header');
-        header.addEventListener('click', () => {
+    // Setup delegated click handler if not already done
+    setupCollapsibleHandler(instance);
+  }
+
+  // Setup delegated click handler for collapsibles (called once per instance)
+  function setupCollapsibleHandler(instance) {
+    if (instance._collapsibleHandlerAttached) return;
+    instance._collapsibleHandlerAttached = true;
+    
+    instance.editorEl.addEventListener('click', (e) => {
+      const header = e.target.closest('.wysiwyg-collapsible-header');
+      if (header) {
+        const collapsible = header.closest('.wysiwyg-collapsible');
+        if (collapsible) {
           collapsible.classList.toggle('open');
-        });
+        }
       }
-    }, 100);
+    });
   }
 
   // Insert code block
@@ -779,17 +866,23 @@
     const selection = window.getSelection();
     const selectedText = selection.toString();
     
-    if (selectedText) {
-      execCommand('formatBlock', 'pre');
-      const range = selection.getRangeAt(0);
-      const pre = range.commonAncestorContainer.closest('pre');
-      if (pre) {
-        pre.style.background = '#f6f8fa';
-        pre.style.padding = '12px';
-        pre.style.borderRadius = '6px';
-        pre.style.fontFamily = 'monospace';
-        pre.style.fontSize = '14px';
-        pre.style.overflow = 'auto';
+    if (selectedText && selection.rangeCount > 0) {
+      try {
+        execCommand('formatBlock', 'pre');
+        const range = selection.getRangeAt(0);
+        const container = range.commonAncestorContainer;
+        const element = container.nodeType === Node.TEXT_NODE ? container.parentElement : container;
+        const pre = element.closest ? element.closest('pre') : null;
+        if (pre) {
+          pre.style.background = '#f6f8fa';
+          pre.style.padding = '12px';
+          pre.style.borderRadius = '6px';
+          pre.style.fontFamily = 'monospace';
+          pre.style.fontSize = '14px';
+          pre.style.overflow = 'auto';
+        }
+      } catch (e) {
+        console.warn('Could not format as code block:', e);
       }
     } else {
       const html = `<pre style="background:#f6f8fa;padding:12px;border-radius:6px;font-family:monospace;font-size:14px;overflow:auto;">// Your code here</pre>`;
@@ -860,8 +953,19 @@
         if (e.key === 'Enter') {
           e.preventDefault();
           dialog.querySelector('#insert-link').click();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          dialog.remove();
         }
       });
+    });
+    
+    // Allow Escape to close dialog from anywhere
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        dialog.remove();
+      }
     });
   }
 
@@ -1077,10 +1181,7 @@
       
       // Body rows
       html += '<tbody>';
-      const startRow = hasHeader ? 1 : 0;
-      const totalRows = hasHeader ? rows : rows;
-      
-      for (let i = startRow; i < totalRows + startRow; i++) {
+      for (let i = 0; i < rows; i++) {
         html += '<tr>';
         for (let j = 0; j < cols; j++) {
           html += `<td>Cell ${i + 1},${j + 1}</td>`;
@@ -1145,6 +1246,18 @@
     xhr.send(formData);
   }
 
+  // Clear find/replace highlights - module level function
+  function clearHighlights(instance) {
+    const highlights = instance.editorEl.querySelectorAll('.wysiwyg-search-highlight');
+    highlights.forEach(highlight => {
+      const parent = highlight.parentNode;
+      if (parent) {
+        parent.replaceChild(document.createTextNode(highlight.textContent), highlight);
+        parent.normalize();
+      }
+    });
+  }
+
   // Find & Replace functionality
   function toggleFindReplace(instance) {
     let findPanel = instance.wrapper.querySelector('.wysiwyg-find-replace');
@@ -1179,16 +1292,6 @@
     // Find and replace state
     let currentMatches = [];
     let currentIndex = -1;
-    
-    // Clear existing highlights
-    function clearHighlights(inst) {
-      const highlights = inst.editorEl.querySelectorAll('.wysiwyg-search-highlight');
-      highlights.forEach(highlight => {
-        const parent = highlight.parentNode;
-        parent.replaceChild(document.createTextNode(highlight.textContent), highlight);
-        parent.normalize();
-      });
-    }
     
     // Find text in the editor content (text-based search)
     function findInText(searchText) {
@@ -1614,6 +1717,10 @@
           case 'superscript': isActive = document.queryCommandState('superscript'); break;
           case 'ul': isActive = document.queryCommandState('insertUnorderedList'); break;
           case 'ol': isActive = document.queryCommandState('insertOrderedList'); break;
+          case 'h1': case 'h2': case 'h3': case 'h4': case 'h5': case 'h6': case 'p':
+            const blockValue = document.queryCommandValue('formatBlock');
+            isActive = blockValue.toLowerCase() === cmd.toLowerCase();
+            break;
         }
       } catch(e) {}
       
@@ -1665,6 +1772,10 @@
       if (this.options.features.wordCount) {
         updateWordCount(this);
       }
+
+      // Setup handlers for interactive elements (checklists, collapsibles)
+      setupChecklistHandler(this);
+      setupCollapsibleHandler(this);
 
       // Load plugins
       this.options.plugins.forEach(plugin => {
@@ -1937,6 +2048,17 @@
       return this.editorEl.innerText || this.editorEl.textContent || '';
     }
 
+    clear() {
+      this.editorEl.innerHTML = '';
+      this.updateOriginalElement();
+      if (this._saveSnapshot) this._saveSnapshot();
+    }
+
+    isEmpty() {
+      const text = this.getText().trim();
+      return text.length === 0;
+    }
+
     updateOriginalElement() {
       const content = this.getContent();
       if (this.element.tagName === 'TEXTAREA' || this.element.tagName === 'INPUT') {
@@ -1992,6 +2114,27 @@
         plugin(this);
       }
     }
+
+    // Insert HTML at cursor position
+    insertHTML(html) {
+      this.editorEl.focus();
+      const sanitized = this.options.sanitize ? sanitizeHtml(html) : html;
+      execCommand('insertHTML', sanitized);
+      if (this._saveSnapshot) this._saveSnapshot();
+    }
+
+    // Execute a command
+    execCommand(cmd, value = null) {
+      this.editorEl.focus();
+      execCommand(cmd, value);
+      if (this._saveSnapshot) this._saveSnapshot();
+    }
+
+    // Get word statistics
+    getWordStats() {
+      const text = this.getText();
+      return getWordCount(text);
+    }
   }
 
   /* ---- Public API ---- */
@@ -2003,7 +2146,14 @@
       
       const instances = [];
       Array.from(elements).forEach(el => {
-        if (!el.dataset.wysiwygV2) {
+        // Check if already initialized
+        if (el.dataset.wysiwygV2 === 'true') {
+          // Find existing instance and return it
+          const existingInstance = instancesList.find(inst => inst.element === el);
+          if (existingInstance) {
+            instances.push(existingInstance);
+          }
+        } else {
           const instance = new KriaEditorV2(el, options);
           el.dataset.wysiwygV2 = 'true';
           instances.push(instance);
@@ -2013,10 +2163,16 @@
       return instances.length === 1 ? instances[0] : instances;
     },
 
+    // Get instance by element
+    getInstance: function(element) {
+      const el = typeof element === 'string' ? document.querySelector(element) : element;
+      return instancesList.find(inst => inst.element === el) || null;
+    },
+
     // Utility methods
     sanitize: sanitizeHtml,
     instances: () => instancesList.slice(),
-    version: '0.2.0'
+    version: '0.2.1'
   };
 
   // Aliases for backward compatibility

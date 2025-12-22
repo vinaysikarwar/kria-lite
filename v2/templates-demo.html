@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kria Editor v0.2.0 - Templates & Snippets Demo</title>
+    <title>Kria Editor v0.2.1 - Templates & Snippets Demo</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
@@ -78,11 +78,12 @@
     </div>
 
     <!-- Include the v0.2.0 Editor -->
-    <script src="kria.editor.v2.js"></script>
+    <script src="kria.editor.v2.min.js"></script>
     
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // Initialize editor with default templates and snippets (built-in)
+            // Note: If element has data-wysiwyg-v2, it may already be auto-initialized
             const editor = WYSIWYG.v2.init('[data-wysiwyg-v2]', {
                 toolbar: [
                     'bold', 'italic', 'underline', 'highlight', '|',
@@ -103,9 +104,15 @@
                 // Note: No need to define templates/snippets - they're built-in now!
             });
 
-            console.log('Editor initialized with built-in templates and snippets!');
-            console.log('Available templates:', editor.options.templates.length);
-            console.log('Available snippets:', editor.options.snippets.length);
+            // Handle both single instance and array of instances
+            if (editor) {
+                const editorInstance = Array.isArray(editor) ? editor[0] : editor;
+                if (editorInstance && editorInstance.options) {
+                    console.log('Editor initialized with built-in templates and snippets!');
+                    console.log('Available templates:', editorInstance.options.templates ? editorInstance.options.templates.length : 0);
+                    console.log('Available snippets:', editorInstance.options.snippets ? editorInstance.options.snippets.length : 0);
+                }
+            }
         });
     </script>
 </body>
