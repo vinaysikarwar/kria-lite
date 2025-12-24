@@ -313,7 +313,14 @@
     div.innerHTML = html;
     
     // Remove unsafe tags
-    div.querySelectorAll('script,style,iframe[src*="javascript:"],object,embed,link[rel!="noopener"],meta').forEach(n => n.remove());
+    div.querySelectorAll('script,style,iframe[src*="javascript:"],object,embed,meta').forEach(n => n.remove());
+    
+    // Remove link tags that don't have rel="noopener" (safer approach)
+    div.querySelectorAll('link').forEach(link => {
+      if (link.getAttribute('rel') !== 'noopener') {
+        link.remove();
+      }
+    });
     
     // Allow certain video iframes (YouTube, Vimeo, etc.)
     div.querySelectorAll('iframe').forEach(iframe => {

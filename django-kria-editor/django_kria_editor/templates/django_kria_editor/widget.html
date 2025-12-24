@@ -1,0 +1,35 @@
+{% load static %}
+<div class="kria-editor-wrapper">
+    <textarea 
+        name="{{ widget.name }}" 
+        id="id_{{ widget.name }}"
+        class="kria-editor-textarea"
+        {% if widget.attrs.required %}required{% endif %}
+        {% for attr, value in widget.attrs.items %}
+            {% if attr != 'required' %}{{ attr }}="{{ value }}"{% endif %}
+        {% endfor %}
+    >{{ widget.value|default:'' }}</textarea>
+</div>
+
+<script>
+(function() {
+    document.addEventListener('DOMContentLoaded', function() {
+        var textarea = document.getElementById('id_{{ widget.name }}');
+        if (textarea && window.WYSIWYG) {
+            try {
+                var config = {{ widget.config_json|safe }};
+                var editor = window.WYSIWYG.init(textarea, config);
+                
+                // Store editor instance for later access
+                window.kriaEditorInstances = window.kriaEditorInstances || [];
+                window.kriaEditorInstances.push(editor);
+                
+                // Add editor reference to textarea for easy access
+                textarea.kriaEditor = editor;
+            } catch (error) {
+                console.error('Failed to initialize Kria Editor for field {{ widget.name }}:', error);
+            }
+        }
+    });
+})();
+</script>

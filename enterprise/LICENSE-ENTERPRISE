@@ -1,0 +1,221 @@
+# Kria Editor Enterprise License Agreement
+
+**Version 1.0.0 - Effective Date: September 27, 2025**
+
+## Commercial License
+
+This Software License Agreement ("Agreement") is entered into between **Kria Editor Team** ("Licensor") and the organization or individual purchasing or using Kria Editor Enterprise ("Licensee").
+
+## 1. License Grant
+
+Subject to the terms and conditions of this Agreement, Licensor grants Licensee a non-exclusive, non-transferable license to use Kria Editor Enterprise ("Software") in accordance with the purchased license tier.
+
+### License Tiers:
+
+#### Professional License ($29/month)
+- Up to 5 named users
+- Basic collaboration features
+- 10GB cloud storage
+- Email support
+- Standard template library
+
+#### Team License ($99/month) 
+- Up to 25 named users
+- Advanced collaboration features
+- 100GB cloud storage
+- Priority support
+- Custom templates and snippets
+- Basic workflow automation
+- SSO integration
+
+#### Enterprise License ($299/month)
+- Unlimited users
+- Full feature set including:
+  - Real-time collaboration
+  - Advanced security features
+  - Custom branding and white-labeling
+  - Advanced workflow automation
+  - API integrations
+  - Analytics and reporting
+  - On-premise deployment options
+  - 24/7 dedicated support
+
+## 2. Permitted Uses
+
+Licensee may:
+- Install and use the Software on unlimited devices within the licensed user count
+- Customize the Software's appearance and configuration
+- Integrate the Software with other business applications
+- Create backups for disaster recovery purposes
+- Use the Software for commercial and business purposes
+
+## 3. Restrictions
+
+Licensee may not:
+- Redistribute, sublicense, or resell the Software
+- Reverse engineer, decompile, or disassemble the Software
+- Remove or modify proprietary notices or labels
+- Use the Software beyond the licensed user count
+- Share login credentials between users
+- Use the Software for illegal or unauthorized purposes
+
+## 4. Intellectual Property
+
+The Software and all intellectual property rights therein are and remain the exclusive property of Licensor. This Agreement does not grant Licensee any rights to Licensor's trademarks, trade names, or other intellectual property.
+
+## 5. Data Security and Privacy
+
+### Data Protection
+- All customer data is encrypted in transit and at rest
+- SOC 2 Type II compliance maintained
+- GDPR and CCPA compliance for applicable jurisdictions
+- Regular security audits and penetration testing
+
+### Data Ownership
+- Customer retains full ownership of all content and data
+- Licensor does not claim rights to customer data
+- Data portability guaranteed upon termination
+- Secure data deletion upon request
+
+### Privacy Commitments
+- No data mining or unauthorized use of customer content
+- Minimal data collection for service operation only
+- Transparent privacy practices and policies
+- Optional anonymous usage analytics only
+
+## 6. Support and Maintenance
+
+### Professional Tier
+- Email support during business hours
+- Knowledge base and documentation access
+- Community forum support
+
+### Team Tier  
+- Priority email support
+- Phone support during business hours
+- Dedicated customer success manager
+- Training resources and webinars
+
+### Enterprise Tier
+- 24/7 phone and email support
+- Dedicated technical account manager
+- Custom training and onboarding
+- Professional services available
+- SLA guarantees (99.9% uptime)
+
+## 7. Updates and Upgrades
+
+- Security updates provided automatically
+- Feature updates included in subscription
+- Major version upgrades included during active subscription
+- Beta access for Enterprise tier customers
+- 30-day advance notice for breaking changes
+
+## 8. Service Level Agreement (SLA)
+
+### Availability Commitments
+- Professional: 99.5% uptime
+- Team: 99.7% uptime  
+- Enterprise: 99.9% uptime
+
+### Performance Standards
+- Page load times < 2 seconds
+- Real-time sync latency < 100ms
+- Support response times:
+  - Professional: 24 hours
+  - Team: 4 hours
+  - Enterprise: 1 hour (critical), 30 minutes (emergency)
+
+## 9. Compliance and Certifications
+
+The Software maintains compliance with:
+- **SOC 2 Type II** - Security and availability controls
+- **ISO 27001** - Information security management
+- **GDPR** - European data protection regulation
+- **CCPA** - California consumer privacy act
+- **HIPAA** - Healthcare data protection (Enterprise tier)
+- **FedRAMP** - US government cloud security (Enterprise tier)
+
+## 10. Termination
+
+### Termination Rights
+- Either party may terminate with 30 days written notice
+- Immediate termination for material breach
+- Automatic termination for non-payment after 30 days
+
+### Effect of Termination
+- Access to Software terminates immediately
+- Data export available for 90 days post-termination
+- Prepaid fees non-refundable except for Licensor breach
+- Survival of confidentiality and intellectual property clauses
+
+## 11. Liability and Warranties
+
+### Limited Warranty
+Licensor warrants that the Software will perform substantially in accordance with documentation for 90 days from purchase.
+
+### Limitation of Liability
+IN NO EVENT SHALL LICENSOR BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING WITHOUT LIMITATION, LOSS OF PROFITS, DATA, USE, GOODWILL, OR OTHER INTANGIBLE LOSSES.
+
+### Liability Cap
+Licensor's total liability shall not exceed the amount paid by Licensee in the 12 months preceding the claim.
+
+## 12. Indemnification
+
+### Licensor Indemnification
+Licensor will defend and indemnify Licensee against third-party claims that the Software infringes valid intellectual property rights, subject to prompt notification and cooperation.
+
+### Licensee Indemnification  
+Licensee will indemnify Licensor against claims arising from:
+- Licensee's use of the Software beyond license scope
+- Modification of the Software by Licensee
+- Combination of Software with other products
+
+## 13. Export Controls
+
+Licensee acknowledges that the Software may be subject to export control laws and regulations. Licensee agrees to comply with all applicable export control laws.
+
+## 14. Governing Law
+
+This Agreement shall be governed by and construed in accordance with the laws of [Jurisdiction], without regard to conflict of law principles.
+
+## 15. Enterprise Add-Ons
+
+### Professional Services
+- Custom implementation: $5,000 - $25,000
+- Training and onboarding: $2,000 per session  
+- Custom integrations: $10,000 - $50,000
+- On-premise deployment: $15,000 setup fee
+
+### Volume Discounts
+- 100-499 users: 10% discount
+- 500-999 users: 15% discount
+- 1000+ users: 20% discount
+- Educational institutions: 50% discount
+- Non-profit organizations: 30% discount
+
+## 16. Contact Information
+
+**Kria Editor Enterprise Sales**
+- Email: enterprise@kria-editor.com
+- Phone: +1-800-KRIA-ENT
+- Address: [Company Address]
+
+**Technical Support**
+- Email: support@kria-editor.com
+- Phone: +1-800-KRIA-SUP
+- Portal: https://support.kria-editor.com
+
+## 17. Entire Agreement
+
+This Agreement constitutes the entire agreement between the parties and supersedes all prior or contemporaneous agreements relating to the subject matter herein.
+
+## 18. Modifications
+
+This Agreement may only be modified by written agreement signed by both parties, except that Licensor may update terms with 30 days notice for subscription renewals.
+
+---
+
+**By using Kria Editor Enterprise, you acknowledge that you have read, understood, and agree to be bound by this License Agreement.**
+
+**© 2025 Kria Editor Team. All rights reserved.**

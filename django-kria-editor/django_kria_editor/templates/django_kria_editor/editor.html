@@ -1,0 +1,15 @@
+<div class="kria-editor-field">
+    {{ field }}
+</div>
+
+{% if field.help_text %}
+    <div class="kria-editor-help">{{ field.help_text }}</div>
+{% endif %}
+
+{% if field.errors %}
+    <div class="kria-editor-errors">
+        {% for error in field.errors %}
+            <div class="error">{{ error }}</div>
+        {% endfor %}
+    </div>
+{% endif %}

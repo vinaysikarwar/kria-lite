@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kria Editor Enterprise - Feature Testing</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f8fafc;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+        .editor-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .sidebar {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        .test-button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .test-button:hover {
+            background: #2563eb;
+        }
+        .test-button.secondary {
+            background: #6b7280;
+        }
+        .test-button.secondary:hover {
+            background: #4b5563;
+        }
+        .feature-section {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .feature-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+        .analytics-display {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .status-indicator {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            margin: 2px;
+        }
+        .status-draft { background: #fef3c7; color: #92400e; }
+        .status-review { background: #ddd6fe; color: #6b46c1; }
+        .status-approved { background: #d1fae5; color: #065f46; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Kria Editor Enterprise - Feature Testing</h1>
+            <p>Test all advanced enterprise features in this comprehensive demo</p>
+        </div>
+        
+        <div class="feature-grid">
+            <div class="editor-container">
+                <div id="enterprise-editor"></div>
+            </div>
+            
+            <div class="sidebar">
+                <div class="feature-section">
+                    <div class="feature-title">📝 Comments & Suggestions</div>
+                    <button class="test-button" onclick="testAddComment()">Add Test Comment</button>
+                    <button class="test-button" onclick="testAddSuggestion()">Add Test Suggestion</button>
+                </div>
+                
+                <div class="feature-section">
+                    <div class="feature-title">📚 Spell Checker</div>
+                    <button class="test-button" onclick="testSpellChecker()">Test Spell Check</button>
+                    <button class="test-button secondary" onclick="toggleSpellCheck()">Toggle Spell Check</button>
+                </div>
+                
+                <div class="feature-section">
+                    <div class="feature-title">📋 Track Changes</div>
+                    <button class="test-button" onclick="toggleTrackChanges()">Toggle Track Changes</button>
+                    <button class="test-button secondary" onclick="testTrackChanges()">Make Test Change</button>
+                </div>
+                
+                <div class="feature-section">
+                    <div class="feature-title">🗂️ Version Control</div>
+                    <button class="test-button" onclick="testSaveVersion()">Save Version</button>
+                    <button class="test-button" onclick="testListVersions()">List Versions</button>
+                    <button class="test-button secondary" onclick="testCompareVersions()">Compare Versions</button>
+                </div>
+                
+                <div class="feature-section">
+                    <div class="feature-title">📊 Analytics</div>
+                    <button class="test-button" onclick="testAnalytics()">Track Test Event</button>
+                    <button class="test-button" onclick="showAnalyticsReport()">Show Report</button>
+                    <div id="analytics-display" class="analytics-display" style="display: none;"></div>
+                </div>
+                
+                <div class="feature-section">
+                    <div class="feature-title">🔄 Workflow</div>
+                    <div id="workflow-status">
+                        <span class="status-indicator status-draft">Draft</span>
+                    </div>
+                    <button class="test-button" onclick="testWorkflowNext()">Move to Next Stage</button>
+                    <button class="test-button" onclick="testWorkflowApprove()">Approve Document</button>
+                    <button class="test-button secondary" onclick="testWorkflowReject()">Reject Document</button>
+                </div>
+                
+                <div class="feature-section">
+                    <div class="feature-title">📤 Export</div>
+                    <button class="test-button" onclick="testExportPDF()">Export as PDF</button>
+                    <button class="test-button" onclick="testExportWord()">Export as Word</button>
+                    <button class="test-button secondary" onclick="testExportMarkdown()">Export as Markdown</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load Enterprise Editor -->
+    <script src="kria.editor.enterprise.min.js"></script>
+    
+    <script>
+        // Initialize the enterprise editor with all features enabled
+        const editor = new WYSIWYG.Enterprise('enterprise-editor', {
+            height: '600px',
+            content: `
+                <h1>🎯 Enterprise Feature Testing Document</h1>
+                <p>Welcome to the comprehensive enterprise feature testing environment! This document contains sample content to test all advanced features.</p>
+                
+                <h2>✨ Sample Content for Testing</h2>
+                <p>This paragraf contains some <strong>mispelled</strong> words to test the spell checker functionality. You can also test commenting and suggestions on this content.</p>
+                
+                <blockquote>
+                    <p>💡 <em>Pro Tip:</em> Use the sidebar controls to test different enterprise features. Each button demonstrates real functionality.</p>
+                </blockquote>
+                
+                <h3>📋 Collaboration Features</h3>
+                <ul>
+                    <li>Real-time comments and suggestions</li>
+                    <li>Track changes with visual indicators</li>
+                    <li>Version control and document history</li>
+                    <li>Workflow management and approvals</li>
+                </ul>
+                
+                <h3>🔧 Advanced Tools</h3>
+                <ol>
+                    <li><strong>Spell Checker:</strong> Automatic detection and correction suggestions</li>
+                    <li><strong>Analytics:</strong> Comprehensive usage tracking and reporting</li>
+                    <li><strong>Export Options:</strong> Professional PDF, Word, and Markdown output</li>
+                    <li><strong>Enterprise Security:</strong> Role-based permissions and audit trails</li>
+                </ol>
+                
+                <p>🚀 Start testing by clicking the buttons in the sidebar. Each feature has been fully implemented with real functionality!</p>
+            `,
+            features: {
+                collaboration: true,
+                comments: true,
+                suggestions: true,
+                trackChanges: true,
+                versionControl: true,
+                spellChecker: true,
+                analytics: true,
+                workflow: true,
+                exportOptions: true,
+                enterpriseSecurity: true,
+                customBranding: true
+            },
+            collaboration: {
+                enabled: true,
+                realTime: true,
+                showPresence: true
+            },
+            workflow: {
+                enabled: true,
+                stages: ['draft', 'review', 'approved', 'published'],
+                currentStage: 'draft'
+            },
+            branding: {
+                companyName: 'Enterprise Demo',
+                logo: '🏢',
+                primaryColor: '#3b82f6'
+            }
+        });
+        
+        // Test functions for sidebar buttons
+        function testAddComment() {
+            // Select some text first
+            const range = document.createRange();
+            const textNode = editor.element.querySelector('p').firstChild;
+            range.setStart(textNode, 0);
+            range.setEnd(textNode, 20);
+            
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            
+            // Add comment
+            editor.addComment('This is a test comment to demonstrate the commenting system! 💬');
+        }
+        
+        function testAddSuggestion() {
+            // Select some text first
+            const range = document.createRange();
+            const strongNode = editor.element.querySelector('strong');
+            if (strongNode) {
+                range.selectNodeContents(strongNode);
+                
+                const selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+                
+                // Add suggestion
+                editor.addSuggestion('misspelled', 'Suggested correction for this word');
+            }
+        }
+        
+        function testSpellChecker() {
+            // Trigger spell check
+            editor.checkSpelling();
+            showNotification('🔍 Spell check completed! Found errors are highlighted.');
+        }
+        
+        function toggleSpellCheck() {
+            editor.toggleSpellChecker();
+            showNotification('📚 Spell checker toggled!');
+        }
+        
+        function toggleTrackChanges() {
+            editor.toggleTrackChanges();
+            showNotification('📝 Track changes toggled!');
+        }
+        
+        function testTrackChanges() {
+            // Make a test change
+            const p = editor.element.querySelector('p');
+            if (p) {
+                p.innerHTML += ' <span class="wysiwyg-insertion">[Test tracked change]</span>';
+                showNotification('✏️ Test change tracked!');
+            }
+        }
+        
+        function testSaveVersion() {
+            const versionName = `Version ${Date.now()}`;
+            editor.saveVersion(versionName, 'Test version for demo');
+            showNotification(`💾 Version "${versionName}" saved!`);
+        }
+        
+        function testListVersions() {
+            const versions = editor.listVersions();
+            const versionList = versions.map(v => `• ${v.name} (${new Date(v.timestamp).toLocaleString()})`).join('\n');
+            showNotification(`📋 Versions:\n${versionList || 'No versions saved yet'}`);
+        }
+        
+        function testCompareVersions() {
+            const versions = editor.listVersions();
+            if (versions.length >= 2) {
+                const diff = editor.compareVersions(versions[0].id, versions[1].id);
+                showNotification(`🔍 Comparison: ${diff.changes} changes found`);
+            } else {
+                showNotification('ℹ️ Need at least 2 versions to compare');
+            }
+        }
+        
+        function testAnalytics() {
+            editor.trackEvent('test-action', { feature: 'sidebar-test', timestamp: Date.now() });
+            showNotification('📊 Test event tracked!');
+        }
+        
+        function showAnalyticsReport() {
+            const report = editor.getAnalyticsReport();
+            const display = document.getElementById('analytics-display');
+            display.style.display = 'block';
+            display.innerHTML = `
+                <strong>📊 Analytics Report</strong><br>
+                Events Tracked: ${report.totalEvents}<br>
+                Active Sessions: ${report.activeSessions}<br>
+                Features Used: ${report.featuresUsed}<br>
+                Collaboration Stats: ${report.collaborationStats}<br>
+                Last Updated: ${new Date().toLocaleString()}
+            `;
+        }
+        
+        function testWorkflowNext() {
+            editor.moveToNextStage();
+            updateWorkflowStatus();
+            showNotification('🔄 Moved to next workflow stage!');
+        }
+        
+        function testWorkflowApprove() {
+            editor.approveDocument('Test approval from sidebar');
+            updateWorkflowStatus();
+            showNotification('✅ Document approved!');
+        }
+        
+        function testWorkflowReject() {
+            editor.rejectDocument('Test rejection from sidebar');
+            updateWorkflowStatus();
+            showNotification('❌ Document rejected!');
+        }
+        
+        function updateWorkflowStatus() {
+            const currentStage = editor.getCurrentStage();
+            const statusEl = document.getElementById('workflow-status');
+            const statusClass = `status-${currentStage.name}`;
+            statusEl.innerHTML = `<span class="status-indicator ${statusClass}">${currentStage.name}</span>`;
+        }
+        
+        function testExportPDF() {
+            const pdf = editor.exportToPDF();
+            showNotification('📄 PDF export generated! (Check console for details)');
+            console.log('PDF Export:', pdf);
+        }
+        
+        function testExportWord() {
+            const word = editor.exportToWord();
+            showNotification('📝 Word export generated! (Check console for details)');
+            console.log('Word Export:', word);
+        }
+        
+        function testExportMarkdown() {
+            const markdown = editor.exportToMarkdown();
+            showNotification('📋 Markdown export generated! (Check console for details)');
+            console.log('Markdown Export:', markdown);
+        }
+        
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #1f2937;
+                color: white;
+                padding: 12px 16px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+                z-index: 10000;
+                max-width: 300px;
+                font-size: 14px;
+                white-space: pre-line;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        // Initialize workflow status
+        updateWorkflowStatus();
+        
+        console.log('🚀 Enterprise Editor initialized with all features!');
+        console.log('Available features:', editor.config.features);
+    </script>
+</body>
+</html>

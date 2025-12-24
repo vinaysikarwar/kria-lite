@@ -1,0 +1,349 @@
+{% comment %}
+Kria Editor v2 (Enhanced Edition) Widget Template
+Features: Advanced formatting, templates, snippets, collaboration
+{% endcomment %}
+
+<div class="kria-editor-v2-wrapper">
+    <textarea{{ widget.attrs|safe }}>{{ widget.value|default:"" }}</textarea>
+</div>
+
+<script type="text/javascript">
+(function() {
+    'use strict';
+    
+    // Wait for DOM and Kria Editor v2 to be ready
+    function initKriaEditorV2() {
+        if (typeof WYSIWYG === 'undefined' || !WYSIWYG.v2) {
+            setTimeout(initKriaEditorV2, 100);
+            return;
+        }
+        
+        const textarea = document.querySelector('textarea[name="{{ widget.name }}"]');
+        if (!textarea || textarea.kriaV2Instance) return;
+        
+        // Configuration for v2 editor
+        const config = {{ widget.config_json|safe }};
+        
+        // Enhanced configuration with Django-specific settings
+        const djangoConfig = Object.assign({}, config, {
+            // Upload handling for Django
+            upload: {
+                url: '{% url "django_kria_editor:upload" %}',
+                csrfToken: document.querySelector('[name=csrfmiddlewaretoken]')?.value || '',
+                maxFileSize: {{ widget.config.MAX_FILE_SIZE|default:"5242880" }}, // 5MB
+                allowedTypes: {{ widget.config.ALLOWED_EXTENSIONS|default:"['jpg','jpeg','png','gif','webp']"|safe }}
+            },
+            
+            // Django-specific callbacks
+            onContentChange: function(content, instance) {
+                // Trigger Django form validation
+                if (textarea.form) {
+                    const event = new Event('input', { bubbles: true });
+                    textarea.dispatchEvent(event);
+                }
+                
+                // Auto-save functionality
+                if (config.features.autosave && config.autosaveKey) {
+                    localStorage.setItem('kria_autosave_' + config.autosaveKey, content);
+                }
+            },
+            
+            onWordCountUpdate: function(stats, instance) {
+                // Update word count display if present
+                const wordCountEl = document.querySelector('.kria-word-count-' + textarea.id);
+                if (wordCountEl) {
+                    wordCountEl.textContent = `${stats.words} words, ${stats.characters} characters`;
+                }
+            },
+            
+            onImageUpload: function(file, instance) {
+                // Handle image upload with Django CSRF
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('csrfmiddlewaretoken', djangoConfig.upload.csrfToken);
+                
+                return fetch(djangoConfig.upload.url, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': djangoConfig.upload.csrfToken
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        return {
+                            url: data.url,
+                            alt: data.filename || file.name
+                        };
+                    } else {
+                        throw new Error(data.error || 'Upload failed');
+                    }
+                })
+                .catch(error => {
+                    console.error('Upload error:', error);
+                    alert('Upload failed: ' + error.message);
+                    return null;
+                });
+            }
+        });
+        
+        // Initialize the v2 editor
+        try {
+            const editor = WYSIWYG.v2.init(textarea, djangoConfig);
+            textarea.kriaV2Instance = editor;
+            
+            // Load auto-saved content if available
+            if (config.features.autosave && config.autosaveKey) {
+                const savedContent = localStorage.getItem('kria_autosave_' + config.autosaveKey);
+                if (savedContent && !textarea.value.trim()) {
+                    editor.setContent(savedContent);
+                }
+            }
+            
+            // Handle form submission
+            if (textarea.form) {
+                textarea.form.addEventListener('submit', function() {
+                    // Ensure textarea has latest content
+                    textarea.value = editor.getContent();
+                });
+            }
+            
+            // Add word count display if enabled
+            if (config.features.wordCount) {
+                const wordCountEl = document.createElement('div');
+                wordCountEl.className = 'kria-word-count kria-word-count-' + textarea.id;
+                wordCountEl.style.cssText = 'font-size: 12px; color: #666; margin-top: 5px; text-align: right;';
+                wordCountEl.textContent = '0 words, 0 characters';
+                textarea.parentNode.appendChild(wordCountEl);
+            }
+            
+            console.log('Kria Editor v2 initialized for:', textarea.name);
+            
+        } catch (error) {
+            console.error('Failed to initialize Kria Editor v2:', error);
+        }
+    }
+    
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initKriaEditorV2);
+    } else {
+        initKriaEditorV2();
+    }
+})();
+</script>
+
+<style>
+/* v2 Editor Styles */
+.kria-editor-v2-wrapper {
+    position: relative;
+}
+
+.kria-editor-v2-wrapper textarea {
+    display: none; /* Hidden after editor initialization */
+}
+
+/* Enhanced v2 Features Styles */
+.wysiwyg-highlight {
+    background-color: #fef08a;
+    padding: 2px 4px;
+    border-radius: 2px;
+}
+
+.wysiwyg-checklist {
+    list-style: none;
+    padding-left: 0;
+}
+
+.wysiwyg-checklist li {
+    position: relative;
+    padding-left: 25px;
+    margin: 8px 0;
+    cursor: pointer;
+}
+
+.wysiwyg-checklist li:before {
+    content: '☐';
+    position: absolute;
+    left: 0;
+    font-size: 16px;
+    color: #6b7280;
+}
+
+.wysiwyg-checklist li.checked:before {
+    content: '☑';
+    color: #059669;
+}
+
+.wysiwyg-checklist li.checked {
+    text-decoration: line-through;
+    color: #6b7280;
+}
+
+/* Collapsible Sections */
+.wysiwyg-collapsible {
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    margin: 12px 0;
+    overflow: hidden;
+}
+
+.wysiwyg-collapsible-header {
+    background: #f9fafb;
+    padding: 12px 16px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid #e5e7eb;
+    position: relative;
+}
+
+.wysiwyg-collapsible-header:after {
+    content: '▶';
+    position: absolute;
+    right: 16px;
+    transition: transform 0.2s ease;
+}
+
+.wysiwyg-collapsible.open .wysiwyg-collapsible-header:after {
+    transform: rotate(90deg);
+}
+
+.wysiwyg-collapsible-content {
+    padding: 16px;
+    display: none;
+}
+
+.wysiwyg-collapsible.open .wysiwyg-collapsible-content {
+    display: block;
+}
+
+/* Advanced Tables */
+.wysiwyg-table-advanced {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+}
+
+.wysiwyg-table-advanced th,
+.wysiwyg-table-advanced td {
+    border: 1px solid #d1d5db;
+    padding: 12px;
+    text-align: left;
+}
+
+.wysiwyg-table-advanced th {
+    background: #f9fafb;
+    font-weight: 600;
+}
+
+.wysiwyg-table-advanced tbody tr:nth-child(even) {
+    background: #f9fafb;
+}
+
+.wysiwyg-table-advanced tbody tr:hover {
+    background: #f3f4f6;
+}
+
+/* Video Embeds */
+.wysiwyg-video-embed {
+    position: relative;
+    width: 100%;
+    height: 0;
+    padding-bottom: 56.25%; /* 16:9 aspect ratio */
+    margin: 16px 0;
+}
+
+.wysiwyg-video-embed iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 6px;
+}
+
+/* Superscript and Subscript */
+sup, sub {
+    font-size: 0.75em;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+}
+
+sup {
+    top: -0.5em;
+}
+
+sub {
+    bottom: -0.25em;
+}
+
+/* Word Count Display */
+.kria-word-count {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 5px;
+    text-align: right;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .wysiwyg-table-advanced {
+        font-size: 12px;
+    }
+    
+    .wysiwyg-table-advanced th,
+    .wysiwyg-table-advanced td {
+        padding: 8px;
+    }
+    
+    .wysiwyg-collapsible-header {
+        padding: 10px 12px;
+        font-size: 14px;
+    }
+    
+    .wysiwyg-collapsible-content {
+        padding: 12px;
+    }
+}
+
+/* Admin Interface Integration */
+.aligned .kria-editor-v2-wrapper {
+    margin-left: 0;
+}
+
+.form-row .kria-editor-v2-wrapper {
+    margin-top: 0;
+}
+
+/* Dark Theme Support */
+@media (prefers-color-scheme: dark) {
+    .wysiwyg-collapsible {
+        border-color: #374151;
+    }
+    
+    .wysiwyg-collapsible-header {
+        background: #1f2937;
+        border-color: #374151;
+        color: #f9fafb;
+    }
+    
+    .wysiwyg-table-advanced th {
+        background: #1f2937;
+        color: #f9fafb;
+    }
+    
+    .wysiwyg-table-advanced tbody tr:nth-child(even) {
+        background: #1f2937;
+    }
+    
+    .kria-word-count {
+        color: #9ca3af;
+    }
+}
+</style>

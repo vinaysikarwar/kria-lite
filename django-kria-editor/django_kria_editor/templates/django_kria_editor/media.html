@@ -1,0 +1,7 @@
+{% load static %}
+<script src="{% static js_file %}"></script>
+<link rel="stylesheet" href="{% static 'django_kria_editor/css/kria-editor.css' %}">
+
+<script>
+window.KRIA_EDITOR_CONFIG = {{ config|safe }};
+</script>

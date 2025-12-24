@@ -1,0 +1,11 @@
+include README.md
+include LICENSE
+include MANIFEST.in
+include CHANGELOG.md
+recursive-include django_kria_editor/static *
+recursive-include django_kria_editor/templates *
+recursive-include django_kria_editor/locale *
+recursive-exclude * __pycache__
+recursive-exclude * *.py[co]
+recursive-exclude * .DS_Store
+recursive-exclude * *.egg-info

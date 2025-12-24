@@ -1,0 +1,8 @@
+{% load static %}
+<script src="{% static js_file %}"></script>
+<link rel="stylesheet" href="{% static 'django_kria_editor/css/kria-editor.css' %}">
+<link rel="stylesheet" href="{% static 'django_kria_editor/css/admin.css' %}">
+
+<script>
+window.KRIA_EDITOR_CONFIG = JSON.parse('{{ config|escapejs }}');
+</script>

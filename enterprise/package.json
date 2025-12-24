@@ -1,0 +1,62 @@
+{
+  "name": "kria-editor-enterprise",
+  "version": "1.0.0",
+  "description": "Kria Editor Enterprise - Professional WYSIWYG Editor with Advanced Business Features",
+  "main": "kria.editor.enterprise.js",
+  "scripts": {
+    "build": "npm run build:minify",
+    "build:minify": "uglifyjs kria.editor.enterprise.js -o kria.editor.enterprise.min.js --source-map --compress --mangle",
+    "build:watch": "watch 'npm run build' kria.editor.enterprise.js",
+    "serve": "python3 -m http.server 8080",
+    "dev": "npm run serve",
+    "test": "jest",
+    "lint": "eslint kria.editor.enterprise.js",
+    "format": "prettier --write kria.editor.enterprise.js"
+  },
+  "keywords": [
+    "wysiwyg",
+    "editor",
+    "enterprise",
+    "collaboration",
+    "document-management",
+    "workflow",
+    "business",
+    "professional",
+    "rich-text",
+    "contenteditable",
+    "javascript"
+  ],
+  "author": "Vinay Sikarwar",
+  "license": "Commercial",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vinaysikarwar/kria-editor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/vinaysikarwar/kria-editor/issues"
+  },
+  "homepage": "https://github.com/vinaysikarwar/kria-editor#readme",
+  "devDependencies": {
+    "eslint": "^8.0.0",
+    "jest": "^29.0.0",
+    "prettier": "^2.8.0",
+    "uglify-js": "^3.19.3",
+    "watch": "^1.0.2"
+  },
+  "files": [
+    "kria.editor.enterprise.js",
+    "kria.editor.enterprise.min.js",
+    "demo-enterprise.html",
+    "README.md",
+    "LICENSE-ENTERPRISE"
+  ],
+  "browserslist": [
+    "> 1%",
+    "last 3 versions",
+    "not dead",
+    "not ie <= 11"
+  ],
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

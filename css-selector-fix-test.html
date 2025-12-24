@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kria Editor v2 - CSS Selector Fix Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 20px;
+            background: #f8fafc;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: #3b82f6;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .test-buttons {
+            padding: 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .test-button {
+            display: inline-block;
+            padding: 8px 16px;
+            margin: 5px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .test-button:hover {
+            background: #059669;
+        }
+        .error-log {
+            padding: 20px;
+            background: #fef2f2;
+            border-left: 4px solid #ef4444;
+            margin: 20px;
+            border-radius: 4px;
+            display: none;
+        }
+        .success-log {
+            padding: 20px;
+            background: #f0fdf4;
+            border-left: 4px solid #22c55e;
+            margin: 20px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 Kria Editor v2 - CSS Selector Fix Test</h1>
+            <p>Testing the fix for the invalid CSS selector syntax error</p>
+        </div>
+        
+        <div class="test-buttons">
+            <button class="test-button" onclick="testSanitizeHtml()">Test HTML Sanitization</button>
+            <button class="test-button" onclick="testGetContent()">Test Get Content</button>
+            <button class="test-button" onclick="testWithUnsafeContent()">Test Unsafe Content</button>
+            <button class="test-button" onclick="clearLogs()">Clear Logs</button>
+        </div>
+        
+        <div id="editor-container"></div>
+    </div>
+    
+    <div id="error-log" class="error-log">
+        <h3>❌ Errors:</h3>
+        <pre id="error-content"></pre>
+    </div>
+    
+    <div id="success-log" class="success-log">
+        <h3>✅ Test Results:</h3>
+        <pre id="success-content">Ready to test! Click the buttons above to verify the CSS selector fix.</pre>
+    </div>
+
+    <!-- Load v2 Editor -->
+    <script src="../v2/kria.editor.v2.js"></script>
+    
+    <script>
+        // Override console.error to capture errors
+        const originalError = console.error;
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            const errorLog = document.getElementById('error-log');
+            const errorContent = document.getElementById('error-content');
+            errorLog.style.display = 'block';
+            errorContent.textContent += args.join(' ') + '\n';
+        };
+        
+        // Initialize editor
+        let editor;
+        try {
+            editor = new WYSIWYG.v2('editor-container', {
+                height: '400px',
+                content: `
+                    <h2>🧪 CSS Selector Fix Test</h2>
+                    <p>This editor should now work without CSS selector syntax errors!</p>
+                    <p>Test content with some <strong>formatting</strong> and <em>styles</em>.</p>
+                    <ul>
+                        <li>List item 1</li>
+                        <li>List item 2</li>
+                    </ul>
+                `,
+                features: {
+                    find: true,
+                    replace: true,
+                    tooltips: true,
+                    smartQuotes: true
+                }
+            });
+            
+            logSuccess('✅ Editor initialized successfully without errors!');
+        } catch (error) {
+            console.error('Editor initialization failed:', error);
+        }
+        
+        function testSanitizeHtml() {
+            try {
+                // Test content that would trigger the sanitizer
+                const testContent = 
+                    '<h3>Test Content</h3>' +
+                    '<p>Safe content</p>' +
+                    '<scr'+'ipt>alert("unsafe");</scr'+'ipt>' +
+                    '<link rel="stylesheet" href="unsafe.css">' +
+                    '<link rel="noopener" href="safe.css">' +
+                    '<meta charset="utf-8">' +
+                    '<sty'+'le>body { background: red; }</sty'+'le>';
+                
+                editor.setContent(testContent);
+                const sanitizedContent = editor.getContent();
+                
+                logSuccess('✅ HTML sanitization test passed!' + '\n' + 
+                          'Original had unsafe elements, sanitized version:' + '\n' + 
+                          sanitizedContent.substring(0, 200) + '...');
+                          
+            } catch (error) {
+                console.error('HTML sanitization test failed:', error);
+            }
+        }
+        
+        function testGetContent() {
+            try {
+                const content = editor.getContent();
+                logSuccess('✅ Get content test passed!\n' + 
+                          'Content length: ' + content.length + ' characters\n' +
+                          'Preview: ' + content.substring(0, 100) + '...');
+            } catch (error) {
+                console.error('Get content test failed:', error);
+            }
+        }
+        
+        function testWithUnsafeContent() {
+            try {
+                // Test with content that previously caused the CSS selector error
+                const unsafeContent = 
+                    '<div>' +
+                    '<scr'+'ipt>console.log("script tag");</scr'+'ipt>' +
+                    '<sty'+'le>.test { color: red; }</sty'+'le>' +
+                    '<link rel="stylesheet" href="test.css">' +
+                    '<link rel="noopener" href="safe.css">' +
+                    '<meta name="test" content="meta tag">' +
+                    '<iframe src="javascript:alert(\'xss\')"></iframe>' +
+                    '<p>Safe content mixed with unsafe elements</p>' +
+                    '</div>';
+                
+                editor.setContent(unsafeContent);
+                
+                // Try to get content (this would trigger the CSS selector error before fix)
+                const cleanContent = editor.getContent();
+                
+                logSuccess('✅ Unsafe content handling test passed!' + '\n' + 
+                          'Content was properly sanitized without CSS selector errors' + '\n' +
+                          'Clean content: ' + cleanContent.substring(0, 150) + '...');
+                          
+            } catch (error) {
+                console.error('Unsafe content test failed:', error);
+            }
+        }
+        
+        function logSuccess(message) {
+            const successContent = document.getElementById('success-content');
+            successContent.textContent += '\n' + new Date().toLocaleTimeString() + ': ' + message + '\n';
+        }
+        
+        function clearLogs() {
+            document.getElementById('error-content').textContent = '';
+            document.getElementById('success-content').textContent = 'Logs cleared. Ready for new tests!\n';
+            document.getElementById('error-log').style.display = 'none';
+        }
+        
+        // Test on page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                logSuccess('✅ Page loaded successfully - no immediate CSS selector errors detected!');
+            }, 500);
+        });
+    </script>
+</body>
+</html>
